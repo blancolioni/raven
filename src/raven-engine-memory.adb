@@ -48,6 +48,7 @@ package body Raven.Engine.Memory is
          Alloc_Car         : Object;
          Alloc_Cdr         : Object;
          Trace_GC          : Boolean := False;
+         Timing            : Boolean := False;
          Alloc_Count       : Natural := 0;
          Active_Cells      : Natural := 0;
          Max_Active_Cells  : Natural := 0;
@@ -183,6 +184,14 @@ package body Raven.Engine.Memory is
       New_Value : Foreign_Value_Instance'Class);
 
    overriding procedure Report (This : Instance);
+
+   overriding procedure Set_Timing
+     (This    : in out Instance;
+      Enabled : Boolean);
+
+   overriding function Collections (This : Instance) return Natural;
+
+   overriding function Collection_Time (This : Instance) return Duration;
 
    function Quick_Allocate
      (This   : in out Instance'Class;
@@ -344,6 +353,24 @@ package body Raven.Engine.Memory is
       This.Free_Ids.Clear;
       This.Containers.Clear;
    end Close;
+
+   ---------------------
+   -- Collection_Time --
+   ---------------------
+
+   overriding function Collection_Time (This : Instance) return Duration is
+   begin
+      return This.GC_Time;
+   end Collection_Time;
+
+   -----------------
+   -- Collections --
+   -----------------
+
+   overriding function Collections (This : Instance) return Natural is
+   begin
+      return This.GC_Count;
+   end Collections;
 
    ----------
    -- Cons --
@@ -570,9 +597,19 @@ package body Raven.Engine.Memory is
      (This : in out Instance'Class)
    is
       use Ada.Calendar;
-      Start           : constant Time := Clock;
+
+      --  The clock is read only when timing is on (#212): on a host
+      --  where reading it is a call to another process, or needs a
+      --  clock the host was never given, a collection must not.  Start
+      --  is only read under the same test, so its first value is never
+      --  used.
+
+      Start           : Time := Time_Of (1901, 1, 1);
       Old_Alloc_Count : constant Natural := This.Alloc_Count;
    begin
+      if This.Timing then
+         Start := Clock;
+      end if;
 
       for Container of This.Containers loop
          Container.Before_Collection;
@@ -619,7 +656,9 @@ package body Raven.Engine.Memory is
       This.Max_Active_Cells := Natural'Max (@, This.Alloc_Count);
       This.Active_Cells := This.Alloc_Count;
       This.Reclaimed := @ + Old_Alloc_Count - This.Alloc_Count;
-      This.GC_Time := @ + Clock - Start;
+      if This.Timing then
+         This.GC_Time := @ + (Clock - Start);
+      end if;
       This.GC_Count := @ + 1;
 
       for Container of This.Containers loop
@@ -1071,12 +1110,18 @@ package body Raven.Engine.Memory is
          & "; max:"
          & This.Max_Active_Cells'Image);
 
-      Ada.Text_IO.Put_Line
-        ("GC:"
-         & Natural'Image (This.GC_Count)
-         & " @"
-         & Natural'Image (Natural (This.GC_Time * 1000.0))
-         & "ms");
+      if This.Timing then
+         Ada.Text_IO.Put_Line
+           ("GC:"
+            & Natural'Image (This.GC_Count)
+            & " @"
+            & Natural'Image (Natural (This.GC_Time * 1000.0))
+            & "ms");
+      else
+         Ada.Text_IO.Put_Line
+           ("GC:"
+            & Natural'Image (This.GC_Count));
+      end if;
       Ada.Text_IO.Put_Line
         ("Allocated cells:"
          & Natural'Image (This.Total_Alloc_Count));
@@ -1137,6 +1182,18 @@ package body Raven.Engine.Memory is
          end if;
       end;
    end Set_Byte;
+
+   ----------------
+   -- Set_Timing --
+   ----------------
+
+   overriding procedure Set_Timing
+     (This    : in out Instance;
+      Enabled : Boolean)
+   is
+   begin
+      This.Timing := Enabled;
+   end Set_Timing;
 
    ------------------------
    -- Set_Vector_Element --

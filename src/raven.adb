@@ -1204,6 +1204,18 @@ package body Raven is
       This.Set_Slot (Index, This.Data.Target.To_Symbol (Name));
    end Set_Slot_Symbol;
 
+   ----------------
+   -- Set_Timing --
+   ----------------
+
+   procedure Set_Timing
+     (This    : Raven_VM;
+      Enabled : Boolean)
+   is
+   begin
+      This.Data.Memory.Set_Timing (Enabled);
+   end Set_Timing;
+
    ------------------------
    -- Set_Vector_Element --
    ------------------------

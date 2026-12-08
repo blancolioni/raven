@@ -172,4 +172,24 @@ private package Raven.Memory is
       Root : in out Object)
    is abstract;
 
+   --  Whether a collection reads the clock, to add up the time the
+   --  collector takes.  It is off until a host turns it on, so that a
+   --  host with no clock, or one where a clock read costs a call to
+   --  another process, never reads it (#212).
+
+   procedure Set_Timing
+     (This    : in out Abstraction;
+      Enabled : Boolean)
+   is abstract;
+
+   --  How many collections there have been, and how long they took
+   --  while timing was on.  A collection with timing off adds nothing
+   --  to the time.
+
+   function Collections (This : Abstraction) return Natural
+   is abstract;
+
+   function Collection_Time (This : Abstraction) return Duration
+   is abstract;
+
 end Raven.Memory;
