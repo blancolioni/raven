@@ -551,6 +551,15 @@ package Raven is
 
    procedure Report_State (This : Raven_VM);
 
+   --  Whether the collector times itself, which Report_State then
+   --  reports.  Off by default: with it off, nothing in the VM reads
+   --  Ada.Calendar.Clock, so a host that has no clock, or where reading
+   --  one is costly, can run a VM without one.
+
+   procedure Set_Timing
+     (This    : Raven_VM;
+      Enabled : Boolean);
+
 private
 
    --  An object is a tagged word, and the tag is two bits: three types
