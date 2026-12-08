@@ -382,6 +382,32 @@ package Raven is
       Count : Natural)
      with Pre => Natural (Index) + Count <= Natural (Slot_Index'Last);
 
+   --  A limit on how long a call may run (#209), for a host that must
+   --  get control back: one that calls a program on every event, or a
+   --  REPL whose expression loops.
+   --
+   --  The limit is a number of the machine's instructions, not a time,
+   --  so it gives the same answer on every host and needs no clock.  It
+   --  is on each run of the machine that the host starts: Evaluate's
+   --  run of an expression, each macro expansion while it is read, and
+   --  Slot_Apply.  A run that a foreign function starts inside another,
+   --  with Slot_Apply, counts against the one it is inside.
+   --
+   --  At the limit, Step_Limit_Exceeded is raised out of the call, and
+   --  the machine is put back as for any other error.  A program can't
+   --  catch it: neither guard nor with-exception-handler sees it.
+   --
+   --  0, the default, is no limit.  Steps_Taken is what the last run
+   --  took, so that a host can choose a limit.
+
+   Step_Limit_Exceeded : exception;
+
+   procedure Set_Step_Limit
+     (This  : Raven_VM;
+      Limit : Natural);
+
+   function Steps_Taken (This : Raven_VM) return Natural;
+
    --  Bytevectors, whose elements are bytes rather than values and so
    --  need no slot to travel in.
 
