@@ -92,6 +92,11 @@ Notes:
   Alire, the library is read from `share/raven/libraries` under the
   install prefix (the parent of the executable's directory). Pass
   `Library_Path` to use a different location.
+- A host without `Ada.Directories` or Alire builds raven with
+  `RAVEN_HOST=minimal` (`-XRAVEN_HOST=minimal`), or takes
+  `src/host/minimal` in place of `src/host/alire` in a project of its
+  own. That raven finds files by opening them, has no installed
+  library, and needs `Library_Path`.
 - An error in evaluated code raises an Ada exception out of `Evaluate`.
   The VM is still usable after that.
 - Every handle keeps its object alive until it is passed to `Release`.

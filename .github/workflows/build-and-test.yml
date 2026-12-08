@@ -42,3 +42,14 @@ jobs:
       - name: Test
         working-directory: raven_tests
         run: ./bin/raven_tests
+
+      #  The same tests on the raven a host without Ada.Directories or
+      #  Alire builds (#208).  Every VM the harness makes is given its
+      #  Library_Path, so it needs no installed library.
+      - name: Build minimal
+        working-directory: raven_tests
+        run: alr --non-interactive build -- -XRAVEN_HOST=minimal
+
+      - name: Test minimal
+        working-directory: raven_tests
+        run: ./bin/raven_tests

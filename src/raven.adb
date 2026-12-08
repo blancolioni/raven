@@ -9,10 +9,9 @@ with Raven.Memory;
 with Raven.Numbers;
 with Raven.Objects;
 with Raven.Parser;
+with Raven.Paths;
 with Raven.Strings;
 with Raven.Target;
-with Raven_Config;
-with Resources;
 
 package body Raven is
 
@@ -21,9 +20,6 @@ package body Raven is
 
    function Encode (T : Wide_Wide_String) return String
    is (Ada.Strings.UTF_Encoding.Wide_Wide_Strings.Encode (T));
-
-   package Raven_Resources is
-     new Resources (Raven_Config.Crate_Name);
 
    type Raven_VM_Record is
       record
@@ -782,7 +778,13 @@ package body Raven is
       This.Data.Evaluator := Raven.Engine.Create (This, Memory, Configuration);
       This.Data.Target    := This.Data.Evaluator.Target;
 
-      This.Add_Library_Path (Libraries);
+      --  A build with no installation has no standard library of its
+      --  own to find (#208), and an empty directory would end the
+      --  search of the path where it stood.
+
+      if Libraries /= "" then
+         This.Add_Library_Path (Libraries);
+      end if;
 
       This.Bind_Foreign_Function
         ("raven-features", Features_Of'Access, 0);
@@ -1489,7 +1491,7 @@ package body Raven is
 
    function Standard_Library_Path return String is
    begin
-      return Raven_Resources.Resource_Path & "/libraries";
+      return Raven.Paths.Installed_Libraries;
    end Standard_Library_Path;
 
    -----------------
