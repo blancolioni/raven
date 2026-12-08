@@ -80,6 +80,14 @@ package body Raven.Loader is
 
    Loading : String_Vectors.Vector;
 
+   --  Whether there is a file at Path: in the target's library source
+   --  if it has one, and otherwise in the file system (#208).
+
+   function File_Exists
+     (Target : Raven.Target.Reference;
+      Path   : String)
+      return Boolean;
+
    function File_Name (Name : String) return String;
 
    function Find_File
@@ -154,7 +162,10 @@ package body Raven.Loader is
       Spec   : Object)
       return Boolean;
 
-   function Read_File (Path : String) return String;
+   function Read_File
+     (Target : Raven.Target.Reference;
+      Path   : String)
+      return String;
 
    --  Name is what the reader calls the source it is reading, and is
    --  the path it was read from: it is what a complaint about a form
@@ -252,6 +263,18 @@ package body Raven.Loader is
       Report (Target, Where & Which & " abandoned" & Why);
    end Abandon;
 
+   -----------------
+   -- File_Exists --
+   -----------------
+
+   function File_Exists
+     (Target : Raven.Target.Reference;
+      Path   : String)
+      return Boolean
+   is (if Target.Library_Source /= null
+       then Target.Library_Source.Contains (Path)
+       else Raven.Paths.Exists (Path));
+
    ---------------
    -- File_Name --
    ---------------
@@ -298,7 +321,7 @@ package body Raven.Loader is
             Directory : constant String := Target.Library_Path (Index);
          begin
             exit when Directory = "";
-            if Raven.Paths.Exists (Directory & "/" & Relative) then
+            if File_Exists (Target, Directory & "/" & Relative) then
                return Directory & "/" & Relative;
             end if;
             Index := Index + 1;
@@ -598,7 +621,7 @@ package body Raven.Loader is
          Abandoned : Natural := 0;
       begin
          Read_Forms
-           (Target, Library, Path, Read_File (Path),
+           (Target, Library, Path, Read_File (Target, Path),
             Raven.Paths.Containing_Directory (Path), Abandoned);
 
          --  A file read under a library's name is that library, so a
@@ -928,13 +951,21 @@ package body Raven.Loader is
    -- Read_File --
    ---------------
 
-   function Read_File (Path : String) return String is
+   function Read_File
+     (Target : Raven.Target.Reference;
+      Path   : String)
+      return String
+   is
       use Ada.Text_IO;
       use Ada.Strings.Unbounded;
 
       File : File_Type;
       Buf  : Unbounded_String := Null_Unbounded_String;
    begin
+      if Target.Library_Source /= null then
+         return Target.Library_Source.Contents (Path);
+      end if;
+
       Open (File, In_File, Path);
 
       while not End_Of_File (File) loop
@@ -1119,7 +1150,7 @@ package body Raven.Loader is
 
          Read_Forms
            (Target, Library, Directory & "/" & File,
-            Read_File (Directory & "/" & File),
+            Read_File (Target, Directory & "/" & File),
             Directory, Abandoned, Fold_Case);
       end loop;
    end Read_Include;

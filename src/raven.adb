@@ -753,8 +753,9 @@ package body Raven is
      (IO            : IO_Reference := null;
       User_Data     : access User_Data_Interface'Class := null;
       Configuration : String := "";
-      Library_Path  : String := "";
-      Heap_Size     : Positive := Default_Heap_Size)
+      Library_Path   : String := "";
+      Heap_Size      : Positive := Default_Heap_Size;
+      Library_Source : Library_Source_Reference := null)
       return Raven_VM
    is
       Libraries : constant String :=
@@ -777,6 +778,7 @@ package body Raven is
    begin
       This.Data.Evaluator := Raven.Engine.Create (This, Memory, Configuration);
       This.Data.Target    := This.Data.Evaluator.Target;
+      This.Data.Target.Set_Library_Source (Library_Source);
 
       --  A build with no installation has no standard library of its
       --  own to find (#208), and an empty directory would end the

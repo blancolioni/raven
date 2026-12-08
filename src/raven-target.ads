@@ -219,6 +219,19 @@ private package Raven.Target is
       return String
    is abstract;
 
+   --  Where the library path's files are read from, or null for the
+   --  file system (#208).
+
+   procedure Set_Library_Source
+     (This   : in out Abstraction;
+      Source : Library_Source_Reference)
+   is abstract;
+
+   function Library_Source
+     (This : Abstraction)
+      return Library_Source_Reference
+   is abstract;
+
    procedure Translate
      (This    : in out Abstraction;
       Library : Real_Library_Id)
