@@ -104,6 +104,11 @@ Notes:
   for `libraries/scheme/base.scm`.
 - An error in evaluated code raises an Ada exception out of `Evaluate`.
   The VM is still usable after that.
+- `Evaluate` reads one expression. `Evaluate_Text (Name, Text)` reads
+  every form of a program's text, as the forms of a file are read, so
+  a host that keeps a script itself can run all of it. What each form
+  defines, the forms after it and the host can use, and errors name
+  `Name` and the line.
 - Every handle keeps its object alive until it is passed to `Release`.
 - A raw `Object` can be moved by any operation that allocates. Keep
   values in slots or handles, not in Ada variables.
