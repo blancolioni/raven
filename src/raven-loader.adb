@@ -1059,6 +1059,16 @@ package body Raven.Loader is
       end loop;
 
       Reader.Close;
+
+   exception
+      when others =>
+
+         --  A form raised what is not this loop's to handle, and the
+         --  rest of the text is not read.  The reader goes with it,
+         --  where it used to be left open.
+
+         Reader.Close;
+         raise;
    end Read_Forms;
 
    -----------------
@@ -1207,6 +1217,25 @@ package body Raven.Loader is
             & " of its forms could not be run");
       end if;
    end Read_Library;
+
+   ------------------
+   -- Read_Program --
+   ------------------
+
+   procedure Read_Program
+     (Target : Raven.Target.Reference;
+      Name   : String;
+      Text   : String)
+   is
+      Abandoned : Natural := 0;
+   begin
+      --  The forms abandoned are counted by the target as well as
+      --  here, and the target's count is the one a host asks for.
+
+      Read_Forms
+        (Target, Target.Interaction_Library, Name, Text,
+         Raven.Paths.Containing_Directory (Name), Abandoned);
+   end Read_Program;
 
    ---------------
    -- Read_Text --

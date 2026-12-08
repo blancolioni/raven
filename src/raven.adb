@@ -397,6 +397,28 @@ package body Raven is
          raise;
    end Evaluate;
 
+   -------------------
+   -- Evaluate_Text --
+   -------------------
+
+   procedure Evaluate_Text
+     (This : Raven_VM;
+      Name : String;
+      Text : String)
+   is
+   begin
+      Raven.Loader.Read_Program (This.Data.Target, Name, Text);
+      This.Set_Slot_Nil (1);
+   exception
+      when others =>
+
+         --  As for Evaluate: the error went past every handler the
+         --  program had, and the next form starts with none.
+
+         This.Data.Target.Reset_Dynamic_State;
+         raise;
+   end Evaluate_Text;
+
    -----------------
    -- Features_Of --
    -----------------

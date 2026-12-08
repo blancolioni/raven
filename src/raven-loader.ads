@@ -19,6 +19,16 @@ private package Raven.Loader is
       Name   : String;
       Path   : String);
 
+   --  Reads the forms of a program's text, as those of a file of the
+   --  path Name are read, into the library the host's own forms are
+   --  translated in, rather than a library of their own: what
+   --  Raven.Evaluate_Text does.
+
+   procedure Read_Program
+     (Target : Raven.Target.Reference;
+      Name   : String;
+      Text   : String);
+
    --  A form the host has just handed the machine may be a
    --  declaration rather than an expression.  Takes it if it is, and
    --  says whether it was: what a program opens with, a REPL has to be

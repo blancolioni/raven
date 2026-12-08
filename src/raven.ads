@@ -482,6 +482,31 @@ package Raven is
      (This  : Raven_VM;
       Value : Handle);
 
+   --  Every form of a program's text, one after another, as the forms
+   --  of a file are read: each is translated where the host's own
+   --  forms are, so what one defines the next can use, and so can the
+   --  host.  An import takes effect before the form after it.  A host
+   --  that keeps a program's text itself, with no file to read it
+   --  from, hands it over here, where Evaluate would take only the
+   --  first of its forms.
+   --
+   --  Name is what the text is called where something goes wrong: a
+   --  complaint names it and the line, as it names a file's path.  An
+   --  include in a define-library among the forms is looked for beside
+   --  Name, as it would be beside a file of that path.
+   --
+   --  A form that names something undefined, or that the translator
+   --  refuses, is reported, counted in Forms_Abandoned, and passed
+   --  over, and the forms after it are read.  Anything else a form
+   --  raises is raised from here, as it would be from Evaluate, and
+   --  the forms after it are not read.  Slot 1 is left empty: the
+   --  forms' values are not kept.
+
+   procedure Evaluate_Text
+     (This : Raven_VM;
+      Name : String;
+      Text : String);
+
    type Foreign_Value_Instance is abstract tagged private;
 
    --  What a foreign value looks like written so that it can be read

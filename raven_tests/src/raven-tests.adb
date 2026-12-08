@@ -10,6 +10,7 @@ with Raven.Tests.Imports;
 with Raven.Tests.Library;
 with Raven.Tests.Limits;
 with Raven.Tests.Sources;
+with Raven.Tests.Text;
 with Raven.Tests.Macros;
 with Raven.Tests.Memory;
 with Raven.Tests.Numbers;
@@ -178,6 +179,7 @@ package body Raven.Tests is
       --  A VM of its own, which reads its library from the host.
 
       Raven.Tests.Sources.Run_Tests;
+      Raven.Tests.Text.Run_Tests;
 
       Test_Heap_Size;
    end Run_Tests;
