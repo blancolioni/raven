@@ -240,6 +240,22 @@ private package Raven.Target is
       Count : Natural)
    is abstract;
 
+   --  The most instructions one run of the machine may execute, or 0
+   --  for no limit (#209).  A run is one that Execute starts when no
+   --  other is running; one a foreign function starts inside it, with
+   --  Apply, counts against it.  At the limit, Execute raises
+   --  Raven.Step_Limit_Exceeded.
+
+   procedure Set_Step_Limit
+     (This  : in out Abstraction;
+      Limit : Natural)
+   is abstract;
+
+   --  The instructions the last run executed, or is executing.
+
+   function Steps_Taken (This : Abstraction) return Natural
+   is abstract;
+
    --  The dynamic state a program's handlers and extents are kept in
    --  (#46, #47): the stack of exception handlers, each with the run it
    --  was installed in; dynamic-wind's list of extents; the procedure in

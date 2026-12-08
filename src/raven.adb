@@ -1204,6 +1204,18 @@ package body Raven is
       This.Set_Slot (Index, This.Data.Target.To_Symbol (Name));
    end Set_Slot_Symbol;
 
+   --------------------
+   -- Set_Step_Limit --
+   --------------------
+
+   procedure Set_Step_Limit
+     (This  : Raven_VM;
+      Limit : Natural)
+   is
+   begin
+      This.Data.Target.Set_Step_Limit (Limit);
+   end Set_Step_Limit;
+
    ----------------
    -- Set_Timing --
    ----------------
@@ -1479,6 +1491,15 @@ package body Raven is
    begin
       return Raven_Resources.Resource_Path & "/libraries";
    end Standard_Library_Path;
+
+   -----------------
+   -- Steps_Taken --
+   -----------------
+
+   function Steps_Taken (This : Raven_VM) return Natural is
+   begin
+      return This.Data.Target.Steps_Taken;
+   end Steps_Taken;
 
    -----------------
    -- Symbol_Name --

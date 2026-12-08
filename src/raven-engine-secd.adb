@@ -104,6 +104,9 @@ package body Raven.Engine.SECD is
          Use_Site    : Raven.Target.Library_Id := Raven.Target.No_Library;
          Bound_Here  : Name_Sets.Set;
          Scope       : Natural := 0;
+         Steps       : Natural := 0;
+         Step_Limit  : Natural := 0;
+         Running     : Natural := 0;
       end record;
 
    type Instance_Reference is access all Instance'Class;
@@ -208,6 +211,13 @@ package body Raven.Engine.SECD is
      (This  : in out Instance;
       Index : Slot_Index;
       Count : Natural);
+
+   overriding procedure Set_Step_Limit
+     (This  : in out Instance;
+      Limit : Natural);
+
+   overriding function Steps_Taken (This : Instance) return Natural
+   is (This.Steps);
 
    overriding function Dynamic_State
      (This  : Instance;
@@ -1013,6 +1023,9 @@ package body Raven.Engine.SECD is
          Use_Site    => Raven.Target.No_Library,
          Bound_Here  => Name_Sets.Empty_Set,
          Scope       => 0,
+         Steps       => 0,
+         Step_Limit  => 0,
+         Running     => 0,
          --  Named explicitly, because Symbols is an anonymous access
          --  parameter and Syms is a named access type.  Ada wants the
          --  conversion written; the GNAT this was developed against
@@ -1176,6 +1189,15 @@ package body Raven.Engine.SECD is
       end Replace_Nth;
 
    begin
+      --  The count starts again only for a run that nothing else is
+      --  running around: one that a foreign function starts with Apply,
+      --  part way through another, counts against that one (#209).
+
+      if This.Running = 0 then
+         This.Steps := 0;
+      end if;
+      This.Running := @ + 1;
+
       This.St (C) := This.Pop (S);
 
       if This.Trace then
@@ -1184,6 +1206,21 @@ package body Raven.Engine.SECD is
       end if;
 
       loop
+
+         --  The limit is checked before an instruction, outside the
+         --  handler below, so a program can't catch it: a guard in
+         --  scheme around a loop would otherwise keep it going.  The
+         --  count stops at Natural'Last, which only a run with no limit
+         --  reaches.
+
+         if This.Steps < Natural'Last then
+            This.Steps := @ + 1;
+         end if;
+
+         if This.Step_Limit > 0 and then This.Steps > This.Step_Limit then
+            raise Raven.Step_Limit_Exceeded
+              with "more than" & This.Step_Limit'Image & " instructions";
+         end if;
 
          if This.Trace then
             for I in This.St'Range loop
@@ -1617,6 +1654,13 @@ package body Raven.Engine.SECD is
                end;
          end;
       end loop;
+
+      This.Running := @ - 1;
+
+   exception
+      when others =>
+         This.Running := @ - 1;
+         raise;
    end Execute;
 
    -----------------
@@ -2228,6 +2272,18 @@ package body Raven.Engine.SECD is
          This.Trace := Boolean'Value (Value);
       end if;
    end Set_Parameter;
+
+   --------------------
+   -- Set_Step_Limit --
+   --------------------
+
+   overriding procedure Set_Step_Limit
+     (This  : in out Instance;
+      Limit : Natural)
+   is
+   begin
+      This.Step_Limit := Limit;
+   end Set_Step_Limit;
 
    ------------------
    -- Set_Use_Site --
