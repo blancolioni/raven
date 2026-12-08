@@ -79,7 +79,9 @@ package Raven is
    --  is read from, and the first place (import ...) looks.  Empty is
    --  the one installed beside the executable, which is what a program
    --  that ships with raven wants; a host that keeps the library
-   --  somewhere of its own says where.
+   --  somewhere of its own says where.  A raven built without Alire
+   --  (RAVEN_HOST=minimal, #208) has no installation to find, so its
+   --  host always says where.
 
    --  IO is the host of this VM: where it writes, where it writes
    --  what went wrong, and where it reads.  Null is the terminal.
@@ -783,6 +785,9 @@ private
      (This : Raven_VM'Class;
       X, Y : Object)
       return Boolean;
+
+   --  Where the installed scheme library is, or "" in a raven built
+   --  without Alire (#208).
 
    function Standard_Library_Path return String;
 

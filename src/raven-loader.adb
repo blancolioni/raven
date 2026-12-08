@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Ordered_Maps;
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
-with Ada.Directories;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
@@ -11,6 +10,7 @@ with Raven.Features;
 with Raven.Objects;
 with Raven.Strings;
 with Raven.Parser;
+with Raven.Paths;
 
 package body Raven.Loader is
 
@@ -298,7 +298,7 @@ package body Raven.Loader is
             Directory : constant String := Target.Library_Path (Index);
          begin
             exit when Directory = "";
-            if Ada.Directories.Exists (Directory & "/" & Relative) then
+            if Raven.Paths.Exists (Directory & "/" & Relative) then
                return Directory & "/" & Relative;
             end if;
             Index := Index + 1;
@@ -599,7 +599,7 @@ package body Raven.Loader is
       begin
          Read_Forms
            (Target, Library, Path, Read_File (Path),
-            Ada.Directories.Containing_Directory (Path), Abandoned);
+            Raven.Paths.Containing_Directory (Path), Abandoned);
 
          --  A file read under a library's name is that library, so a
          --  form of it that could not be run leaves it half made in

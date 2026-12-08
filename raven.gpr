@@ -4,10 +4,30 @@ project Raven is
 
    for Library_Name use "Raven";
    for Library_Version use project'Library_Name & ".so." & Raven_Config.Crate_Version;
-   for Source_Dirs use ("src", "config");
-   for Object_Dir use "obj/" & Raven_Config.Build_Profile;
+   --  Where raven finds files (#208): "alire", with Ada.Directories
+   --  and the resources crate, or "minimal", with neither, for a host
+   --  such as Rose's userland run-time system.  A minimal raven has no
+   --  installed library, so its host gives New_VM a Library_Path.
+
+   type Host_Kind is ("alire", "minimal");
+   Host : Host_Kind := external ("RAVEN_HOST", "alire");
+
+   --  Each has its objects and library apart: the two bodies of
+   --  Raven.Paths have one name, and a checkout gives both the same
+   --  time, so in one directory the second build takes the first's
+   --  object for its own.
+
+   case Host is
+      when "alire" =>
+         for Source_Dirs use ("src", "src/host/alire", "config");
+         for Object_Dir use "obj/" & Raven_Config.Build_Profile;
+         for Library_Dir use "lib";
+      when "minimal" =>
+         for Source_Dirs use ("src", "src/host/minimal", "config");
+         for Object_Dir use "obj/minimal/" & Raven_Config.Build_Profile;
+         for Library_Dir use "lib/minimal";
+   end case;
    for Create_Missing_Dirs use "True";
-   for Library_Dir use "lib";
    type Library_Type_Type is
       ("relocatable", "static", "static-pic");
    Library_Type : Library_Type_Type := external ("RAVEN_LIBRARY_TYPE", external ("LIBRARY_TYPE", "static"));
