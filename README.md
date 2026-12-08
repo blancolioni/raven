@@ -97,6 +97,11 @@ Notes:
   `src/host/minimal` in place of `src/host/alire` in a project of its
   own. That raven finds files by opening them, has no installed
   library, and needs `Library_Path`.
+- A host can keep the scheme library itself, for example built into its
+  program, and pass it to `New_VM` as `Library_Source`. Every library,
+  and every file a library includes, is then read from it, and
+  `Library_Path` names directories of its paths, such as `libraries`
+  for `libraries/scheme/base.scm`.
 - An error in evaluated code raises an Ada exception out of `Evaluate`.
   The VM is still usable after that.
 - Every handle keeps its object alive until it is passed to `Release`.

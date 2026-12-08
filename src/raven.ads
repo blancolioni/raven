@@ -62,6 +62,30 @@ package Raven is
       Available : out Boolean)
    is abstract;
 
+   --  Where a host keeps the scheme library itself (#208), in place of
+   --  files: a host with no file system to read the library from, or
+   --  one that builds the library into its program so that the two
+   --  always match.  A path is what the loader would have opened: a
+   --  directory of the library path, "/", and the library's file name,
+   --  such as "libraries/scheme/base.scm", or a file a library includes
+   --  beside it.  Contents is only asked of a path that Contains has.
+
+   type Library_Source_Interface is interface;
+   type Library_Source_Reference is
+     access all Library_Source_Interface'Class;
+
+   function Contains
+     (This : Library_Source_Interface;
+      Path : String)
+      return Boolean
+      is abstract;
+
+   function Contents
+     (This : Library_Source_Interface;
+      Path : String)
+      return String
+      is abstract;
+
    type Raven_VM is tagged private;
 
    --  How many cells a VM's heap has.  The collector copies what is
@@ -85,13 +109,19 @@ package Raven is
 
    --  IO is the host of this VM: where it writes, where it writes
    --  what went wrong, and where it reads.  Null is the terminal.
+   --
+   --  Library_Source, if there is one, is where every library and every
+   --  file a library includes is read from, and the file system is not
+   --  asked.  Library_Path then names directories of its paths.  It is
+   --  the host's, and must last as long as the VM.
 
    function New_VM
      (IO            : IO_Reference := null;
       User_Data     : access User_Data_Interface'Class := null;
       Configuration : String := "";
-      Library_Path  : String := "";
-      Heap_Size     : Positive := Default_Heap_Size)
+      Library_Path   : String := "";
+      Heap_Size      : Positive := Default_Heap_Size;
+      Library_Source : Library_Source_Reference := null)
       return Raven_VM;
 
    procedure Close_VM (This : in out Raven_VM);

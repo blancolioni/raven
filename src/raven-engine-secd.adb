@@ -107,6 +107,7 @@ package body Raven.Engine.SECD is
          Steps       : Natural := 0;
          Step_Limit  : Natural := 0;
          Running     : Natural := 0;
+         Source      : Library_Source_Reference;
       end record;
 
    type Instance_Reference is access all Instance'Class;
@@ -203,6 +204,15 @@ package body Raven.Engine.SECD is
       Index : Positive)
       return String
    is (This.Libraries.Path (Index));
+
+   overriding procedure Set_Library_Source
+     (This   : in out Instance;
+      Source : Library_Source_Reference);
+
+   overriding function Library_Source
+     (This : Instance)
+      return Library_Source_Reference
+   is (This.Source);
 
    overriding procedure Execute
      (This   : in out Instance);
@@ -1026,6 +1036,7 @@ package body Raven.Engine.SECD is
          Steps       => 0,
          Step_Limit  => 0,
          Running     => 0,
+         Source      => null,
          --  Named explicitly, because Symbols is an anonymous access
          --  parameter and Syms is a named access type.  Ada wants the
          --  conversion written; the GNAT this was developed against
@@ -2257,6 +2268,18 @@ package body Raven.Engine.SECD is
          This.Incomplete.Append (Library);
       end if;
    end Set_Incomplete;
+
+   ------------------------
+   -- Set_Library_Source --
+   ------------------------
+
+   overriding procedure Set_Library_Source
+     (This   : in out Instance;
+      Source : Library_Source_Reference)
+   is
+   begin
+      This.Source := Source;
+   end Set_Library_Source;
 
    -------------------
    -- Set_Parameter --
