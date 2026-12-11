@@ -13,8 +13,12 @@ private package Raven.Parser.Lexical is
    procedure Open
      (This      : in out Instance;
       Name      : String;
-      Source    : Wide_Wide_String;
+      Source    : String;
       Fold_Case : Boolean := False);
+   --  Source is the text in UTF-8.  It is decoded a line at a time as
+   --  it is split into lines (#218), so reading it takes only as much
+   --  stack as its longest line: decoded whole, it took four bytes a
+   --  character at once, which a host with a small stack doesn't have.
 
    procedure Close (This : in out Instance);
 

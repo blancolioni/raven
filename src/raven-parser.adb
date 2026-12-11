@@ -72,7 +72,7 @@ package body Raven.Parser is
    is
    begin
       This.Data := new Source_Record;
-      This.Data.Lex.Open (Name, Decode (Source), Fold_Case);
+      This.Data.Lex.Open (Name, Source, Fold_Case);
    end Open;
 
    ----------------------
@@ -85,7 +85,7 @@ package body Raven.Parser is
    is
       Lex : Raven.Parser.Lexical.Instance;
    begin
-      Lex.Open ("user input", Decode (Expression));
+      Lex.Open ("user input", Expression);
       Parse_S_Expression (Lex, Target);
       Lex.Close;
    end Parse_Expression;
