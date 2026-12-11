@@ -224,35 +224,28 @@ package body Raven.Parser.Lexical is
    procedure Open
      (This      : in out Instance;
       Name      : String;
-      Source    : Wide_Wide_String;
+      Source    : String;
       Fold_Case : Boolean := False)
    is
+      Start : Positive := Source'First;
    begin
       This.Open_Stream (Name);
       This.Current_Stream.Fold_Case := Fold_Case;
-      declare
-         Start : Positive := Source'First;
-      begin
-         for Index in Source'Range loop
-            declare
-               Ch renames Source (Index);
-            begin
-               if Wide_Wide_Character'Pos (Ch) = 10 then
-                  declare
-                     Line : constant Wide_Wide_String (1 .. Index - Start) :=
-                       Source (Start .. Index - 1);
-                  begin
-                     This.Current_Stream.Lines.Append (Line);
-                  end;
-                  Start := Index + 1;
-               end if;
-            end;
-         end loop;
-         if Start <= Source'Last then
+
+      --  A line feed byte is never part of another character in UTF-8,
+      --  so splitting the bytes splits the characters.
+
+      for Index in Source'Range loop
+         if Source (Index) = ASCII.LF then
             This.Current_Stream.Lines.Append
-              (Source (Start .. Source'Last));
+              (Decode (Source (Start .. Index - 1)));
+            Start := Index + 1;
          end if;
-      end;
+      end loop;
+      if Start <= Source'Last then
+         This.Current_Stream.Lines.Append
+           (Decode (Source (Start .. Source'Last)));
+      end if;
       This.Scan;
    end Open;
 

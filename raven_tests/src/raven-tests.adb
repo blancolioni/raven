@@ -17,6 +17,7 @@ with Raven.Tests.Numbers;
 with Raven.Tests.Objects;
 with Raven.Tests.Parser;
 with Raven.Tests.Slots;
+with Raven.Tests.Small_Stack;
 with Raven.Tests.Strings;
 
 with Raven_Tests_Config;
@@ -180,6 +181,10 @@ package body Raven.Tests is
 
       Raven.Tests.Sources.Run_Tests;
       Raven.Tests.Text.Run_Tests;
+
+      --  A VM of its own, made in a task with a small stack.
+
+      Raven.Tests.Small_Stack.Run_Tests;
 
       Test_Heap_Size;
    end Run_Tests;
