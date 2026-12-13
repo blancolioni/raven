@@ -610,6 +610,19 @@ package body Raven is
       return Boolean
    is (This.Data.Memory.Is_Negative (X));
 
+   -------------------
+   -- Iterate_Names --
+   -------------------
+
+   procedure Iterate_Names
+     (This    : Raven_VM;
+      Process : not null access procedure (Name : String))
+   is
+   begin
+      This.Data.Target.Iterate_Names
+        (This.Data.Target.Interaction_Library, Process);
+   end Iterate_Names;
+
    ----------
    -- Kind --
    ----------

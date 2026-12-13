@@ -154,6 +154,11 @@ package body Raven.Engine.SECD is
       Library : Raven.Target.Real_Library_Id;
       Process : not null access procedure (Name : String));
 
+   overriding procedure Iterate_Names
+     (This    : Instance;
+      Library : Raven.Target.Real_Library_Id;
+      Process : not null access procedure (Name : String));
+
    overriding procedure Set_Export_List
      (This    : in out Instance;
       Library : Raven.Target.Real_Library_Id);
@@ -1729,6 +1734,19 @@ package body Raven.Engine.SECD is
    begin
       This.Libraries.Iterate_Exports (Library, Process);
    end Iterate_Exports;
+
+   -------------------
+   -- Iterate_Names --
+   -------------------
+
+   overriding procedure Iterate_Names
+     (This    : Instance;
+      Library : Raven.Target.Real_Library_Id;
+      Process : not null access procedure (Name : String))
+   is
+   begin
+      This.Libraries.Iterate_Names (Library, Process);
+   end Iterate_Names;
 
    ----------
    -- Keep --

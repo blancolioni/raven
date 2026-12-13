@@ -311,6 +311,40 @@ package body Raven.Engine.Libraries is
       end if;
    end Iterate_Exports;
 
+   -------------------
+   -- Iterate_Names --
+   -------------------
+
+   procedure Iterate_Names
+     (This    : Instance;
+      Library : Raven.Target.Real_Library_Id;
+      Process : not null access procedure (Name : String))
+   is
+      Entry_Of : Library_Record renames This.Table (Library);
+   begin
+      for Name of Entry_Of.Defined loop
+         Process (Name);
+      end loop;
+
+      for Position in Entry_Of.Macros.Iterate loop
+         Process (Macro_Maps.Key (Position));
+      end loop;
+
+      --  An import set gives the names it maps, under the names the
+      --  importer writes.  A plain import gives what the library offers
+      --  now, as it is asked each time a name is looked up.
+
+      for Import of Entry_Of.Imports loop
+         if Import.Mapped then
+            for Position in Import.Names.Iterate loop
+               Process (Name_Maps.Key (Position));
+            end loop;
+         else
+            This.Iterate_Exports (Import.Library, Process);
+         end if;
+      end loop;
+   end Iterate_Names;
+
    -----------
    -- Macro --
    -----------
