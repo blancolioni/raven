@@ -84,6 +84,15 @@ private package Raven.Engine.Libraries is
       Library : Raven.Target.Real_Library_Id;
       Process : not null access procedure (Name : String));
 
+   --  Every name a program in Library can write: what it defines, its
+   --  own macros, and what each of its imports gives it.  A name that
+   --  comes by more than one way is given once for each, in no order.
+
+   procedure Iterate_Names
+     (This    : Instance;
+      Library : Raven.Target.Real_Library_Id;
+      Process : not null access procedure (Name : String));
+
    --  A library that says what it is offers nothing until it says
    --  what it offers, and then exactly that.  A file that does not say
    --  is a library that offers everything it defines, which is what a

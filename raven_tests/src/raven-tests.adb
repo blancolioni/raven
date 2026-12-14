@@ -9,6 +9,7 @@ with Raven.Tests.Host_IO;
 with Raven.Tests.Imports;
 with Raven.Tests.Library;
 with Raven.Tests.Limits;
+with Raven.Tests.Names;
 with Raven.Tests.Sources;
 with Raven.Tests.Text;
 with Raven.Tests.Macros;
@@ -176,6 +177,10 @@ package body Raven.Tests is
       --  A VM of its own, because the limit it sets is on every call.
 
       Raven.Tests.Limits.Run_Tests;
+
+      --  A VM of its own, so that it knows what its top level imports.
+
+      Raven.Tests.Names.Run_Tests;
 
       --  A VM of its own, which reads its library from the host.
 

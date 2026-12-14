@@ -141,6 +141,16 @@ private package Raven.Target is
       Process : not null access procedure (Name : String))
    is abstract;
 
+   --  Every name a program in Library can write: what it defines, its
+   --  macros, and what its imports give it, a name perhaps more than
+   --  once.
+
+   procedure Iterate_Names
+     (This    : Abstraction;
+      Library : Real_Library_Id;
+      Process : not null access procedure (Name : String))
+   is abstract;
+
    --  A library that says what it offers offers exactly that.  One
    --  that says nothing -- a file that is not written as a library --
    --  offers everything it defines.

@@ -440,6 +440,16 @@ package Raven is
 
    function Steps_Taken (This : Raven_VM) return Natural;
 
+   --  Every name a form given to Evaluate can write: what has been
+   --  defined at the top level, the macros defined there, and what the
+   --  libraries imported there give, for a host that completes a name
+   --  as it is typed.  A name that comes by more than one way is given
+   --  once for each, in no order.
+
+   procedure Iterate_Names
+     (This    : Raven_VM;
+      Process : not null access procedure (Name : String));
+
    --  Bytevectors, whose elements are bytes rather than values and so
    --  need no slot to travel in.
 
