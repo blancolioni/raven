@@ -440,6 +440,27 @@ package Raven is
 
    function Steps_Taken (This : Raven_VM) return Natural;
 
+   --  A host's check, for a run that has to stop when something outside
+   --  the machine says so, such as Ctrl-C at a REPL (rose#1579).  The
+   --  machine calls it after every Check_Interval instructions of a run,
+   --  and when it returns True, Interrupted is raised out of the call,
+   --  and the machine is put back as for Step_Limit_Exceeded.  A program
+   --  can't catch it either.  A run that a foreign function starts inside
+   --  another counts with the one it is inside, as for the limit.
+   --
+   --  null, the default, is no check.  The check is a host's, so it
+   --  mustn't run the machine.
+
+   type Interrupt_Check is access function return Boolean;
+
+   Check_Interval : constant := 4096;
+
+   Interrupted : exception;
+
+   procedure Set_Interrupt_Check
+     (This  : Raven_VM;
+      Check : Interrupt_Check);
+
    --  Every name a form given to Evaluate can write: what has been
    --  defined at the top level, the macros defined there, and what the
    --  libraries imported there give, for a host that completes a name

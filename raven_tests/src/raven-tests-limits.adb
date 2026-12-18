@@ -11,6 +11,18 @@ package body Raven.Tests.Limits is
       Expression : String)
       return Boolean;
 
+   Checks  : Natural := 0;
+   Stop_At : Natural := 0;
+
+   function Check return Boolean;
+   --  A host's check (rose#1579): count the calls, and say to stop at
+   --  call Stop_At, or never if it is 0.
+
+   function Raises_Interrupted
+     (VM         : Raven_VM;
+      Expression : String)
+      return Boolean;
+
    --  Apply count-down to N from the host, as the only run, and say
    --  whether it reached the limit.
 
@@ -27,6 +39,16 @@ package body Raven.Tests.Limits is
    begin
       VM.Slot_Apply (1, 1);
    end Call_Host;
+
+   -----------
+   -- Check --
+   -----------
+
+   function Check return Boolean is
+   begin
+      Checks := Checks + 1;
+      return Stop_At > 0 and then Checks >= Stop_At;
+   end Check;
 
    ----------------------
    -- Count_Down_Stops --
@@ -46,6 +68,23 @@ package body Raven.Tests.Limits is
       when Step_Limit_Exceeded =>
          return True;
    end Count_Down_Stops;
+
+   ------------------------
+   -- Raises_Interrupted --
+   ------------------------
+
+   function Raises_Interrupted
+     (VM         : Raven_VM;
+      Expression : String)
+      return Boolean
+   is
+   begin
+      VM.Evaluate (Expression);
+      return False;
+   exception
+      when Interrupted =>
+         return True;
+   end Raises_Interrupted;
 
    ------------------
    -- Raises_Limit --
@@ -141,6 +180,43 @@ package body Raven.Tests.Limits is
       VM.Set_Step_Limit (0);
       VM.Evaluate ("(count-down 100000)");
       Test ("0 is no limit again", VM.Steps_Taken > 100_000);
+
+      --  A host's check (rose#1579): it is called after every
+      --  Check_Interval instructions, and a run stops when it says so.
+
+      Checks := 0;
+      Stop_At := 0;
+      VM.Set_Interrupt_Check (Check'Access);
+      VM.Evaluate ("(count-down 100000)");
+      Test ("a check that says go on doesn't stop a run",
+            VM.Steps_Taken > 100_000);
+      Test ("the check is called every Check_Interval instructions",
+            Checks = VM.Steps_Taken / Check_Interval);
+
+      Checks := 0;
+      Stop_At := 3;
+      Test ("a check stops a loop", Raises_Interrupted (VM, "(forever)"));
+      Test ("it stops at the third check",
+            VM.Steps_Taken = 3 * Check_Interval);
+      Checks := 0;
+      Test ("a guard does not catch it",
+            Raises_Interrupted (VM, "(guarded-loop)"));
+      Checks := 0;
+      Test ("a callback's steps count with its caller's",
+            Raises_Interrupted (VM, "(call-host count-down 1000000)"));
+
+      Stop_At := 0;
+      VM.Evaluate ("(+ 1 2)");
+      declare
+         Answer : constant Integer := VM.Get_Slot (1);
+      begin
+         Test ("the machine goes on after a check stops it", Answer = 3);
+      end;
+
+      VM.Set_Interrupt_Check (null);
+      Checks := 0;
+      VM.Evaluate ("(count-down 100000)");
+      Test ("null is no check", Checks = 0);
 
       VM.Close_VM;
    end Run_Tests;
