@@ -1112,6 +1112,18 @@ package body Raven is
       VM.Set_Slot (1, Value);
    end Set_Dynamic;
 
+   -------------------------
+   -- Set_Interrupt_Check --
+   -------------------------
+
+   procedure Set_Interrupt_Check
+     (This  : Raven_VM;
+      Check : Interrupt_Check)
+   is
+   begin
+      This.Data.Target.Set_Interrupt_Check (Check);
+   end Set_Interrupt_Check;
+
    -------------------
    -- Set_Parameter --
    -------------------

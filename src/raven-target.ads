@@ -274,6 +274,15 @@ private package Raven.Target is
       Limit : Natural)
    is abstract;
 
+   --  The host's check, called after every Raven.Check_Interval
+   --  instructions of a run, or null for none (rose#1579).  When it
+   --  returns True, Execute raises Raven.Interrupted.
+
+   procedure Set_Interrupt_Check
+     (This  : in out Abstraction;
+      Check : Raven.Interrupt_Check)
+   is abstract;
+
    --  The instructions the last run executed, or is executing.
 
    function Steps_Taken (This : Abstraction) return Natural

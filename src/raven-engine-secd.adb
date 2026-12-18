@@ -106,6 +106,10 @@ package body Raven.Engine.SECD is
          Scope       : Natural := 0;
          Steps       : Natural := 0;
          Step_Limit  : Natural := 0;
+         Check       : Raven.Interrupt_Check := null;
+         Unchecked   : Natural := 0;
+         --  The host's check, and the instructions since it was last
+         --  called (rose#1579).
          Running     : Natural := 0;
          Source      : Library_Source_Reference;
       end record;
@@ -230,6 +234,10 @@ package body Raven.Engine.SECD is
    overriding procedure Set_Step_Limit
      (This  : in out Instance;
       Limit : Natural);
+
+   overriding procedure Set_Interrupt_Check
+     (This  : in out Instance;
+      Check : Raven.Interrupt_Check);
 
    overriding function Steps_Taken (This : Instance) return Natural
    is (This.Steps);
@@ -1040,6 +1048,8 @@ package body Raven.Engine.SECD is
          Scope       => 0,
          Steps       => 0,
          Step_Limit  => 0,
+         Check       => null,
+         Unchecked   => 0,
          Running     => 0,
          Source      => null,
          --  Named explicitly, because Symbols is an anonymous access
@@ -1211,6 +1221,7 @@ package body Raven.Engine.SECD is
 
       if This.Running = 0 then
          This.Steps := 0;
+         This.Unchecked := 0;
       end if;
       This.Running := @ + 1;
 
@@ -1236,6 +1247,19 @@ package body Raven.Engine.SECD is
          if This.Step_Limit > 0 and then This.Steps > This.Step_Limit then
             raise Raven.Step_Limit_Exceeded
               with "more than" & This.Step_Limit'Image & " instructions";
+         end if;
+
+         --  The host's check is made in the same place, for the same
+         --  reason (rose#1579).
+
+         if This.Check /= null then
+            This.Unchecked := @ + 1;
+            if This.Unchecked >= Raven.Check_Interval then
+               This.Unchecked := 0;
+               if This.Check.all then
+                  raise Raven.Interrupted;
+               end if;
+            end if;
          end if;
 
          if This.Trace then
@@ -2286,6 +2310,19 @@ package body Raven.Engine.SECD is
          This.Incomplete.Append (Library);
       end if;
    end Set_Incomplete;
+
+   -------------------------
+   -- Set_Interrupt_Check --
+   -------------------------
+
+   overriding procedure Set_Interrupt_Check
+     (This  : in out Instance;
+      Check : Raven.Interrupt_Check)
+   is
+   begin
+      This.Check := Check;
+      This.Unchecked := 0;
+   end Set_Interrupt_Check;
 
    ------------------------
    -- Set_Library_Source --
